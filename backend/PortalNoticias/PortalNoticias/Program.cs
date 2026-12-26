@@ -12,17 +12,19 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var redefinirSenhaAdmin = args.Contains("--redefinir-senha-admin", StringComparer.Ordinal);
+if (redefinirSenhaAdmin)
+{
+    // O comando apresenta apenas mensagens controladas, sem logs de SQL ou tokens.
+    builder.Logging.ClearProviders();
+}
+
 var renderPort = Environment.GetEnvironmentVariable("PORT");
 
 if (int.TryParse(renderPort, out var port))
 {
     builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 }
-
-var jwtKey = builder.Configuration["Jwt:Key"]
-    ?? throw new InvalidOperationException(
-        "A chave JWT não foi configurada."
-    );
 
 var jwtIssuer = builder.Configuration["Jwt:Issuer"]
     ?? "PortalNoticias.Api";
@@ -66,6 +68,17 @@ builder.Services
     .AddEntityFrameworkStores<AuthDbContext>()
     .AddSignInManager()
     .AddDefaultTokenProviders();
+
+if (redefinirSenhaAdmin)
+{
+    await using var comando = builder.Build();
+    Environment.ExitCode = await PortalNoticias.Administracao.RedefinirSenhaAdmin.ExecutarAsync(
+        comando.Services, comando.Configuration);
+    return;
+}
+
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("A chave JWT não foi configurada.");
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
