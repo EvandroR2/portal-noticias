@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PortalNoticias.ViewModels"
+             x:Class="PortalNoticias.Views.NoticiaDetalhePage"
+             x:DataType="vm:NoticiaDetalheViewModel"
+             Title="Notícia" BackgroundColor="{StaticResource PortalBackground}">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource PortalText}" />
+            <Setter Property="FontFamily" Value="OpenSansRegular" />
+        </Style>
+    </ContentPage.Resources>
+    <Grid Padding="16" RowDefinitions="Auto,Auto,*" RowSpacing="12" MaximumWidthRequest="800">
+        <VerticalStackLayout IsVisible="{Binding Carregando}" Spacing="8">
+            <ActivityIndicator IsRunning="{Binding Carregando}" Color="{StaticResource PortalPrimary}" />
+            <Label Text="Carregando notícia…" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+        <Border Grid.Row="1" IsVisible="{Binding TemErro}" Padding="16"
+                BackgroundColor="{StaticResource PortalSurface}" Stroke="{StaticResource PortalBorder}">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="{Binding Erro}" />
+                <Button Text="Tentar novamente" Command="{Binding TentarNovamenteCommand}"
+                        BackgroundColor="{StaticResource PortalPrimary}" TextColor="{StaticResource PortalBackground}" />
+            </VerticalStackLayout>
+        </Border>
+        <ScrollView Grid.Row="2" IsVisible="{Binding TemNoticia}">
+            <VerticalStackLayout Spacing="16" Padding="0,0,0,24">
+                <Label Text="{Binding Noticia.CategoriaExibicao}" TextColor="{StaticResource PortalPrimary}" FontAttributes="Bold" />
+                <Label Text="{Binding Noticia.Titulo}" FontSize="28" FontAttributes="Bold" />
+                <Label Text="{Binding Noticia.Resumo}" FontSize="18" TextColor="{StaticResource PortalTextMuted}" />
+                <Label Text="{Binding Noticia.Autor}" IsVisible="{Binding Noticia.TemAutor}" FontSize="13" />
+                <Label Text="{Binding Noticia.DataPublicacao}" FontSize="13" TextColor="{StaticResource PortalTextMuted}" />
+                <Image Source="{Binding Noticia.ImagemUrl}" IsVisible="{Binding Noticia.TemImagem}"
+                       HeightRequest="240" Aspect="AspectFit"
+                       SemanticProperties.Description="{Binding Noticia.ImagemAlt}" />
+                <Label Text="{Binding Noticia.Conteudo}" FontSize="17" LineHeight="1.4" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

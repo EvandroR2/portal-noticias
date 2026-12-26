@@ -19,6 +19,17 @@ namespace PortalNoticias
     		builder.Logging.AddDebug();
 #endif
 
+            builder.Services.AddSingleton(new HttpClient
+            {
+                BaseAddress = new Uri("https://portal-noticias-api-vuqg.onrender.com/"),
+                Timeout = TimeSpan.FromSeconds(90)
+            });
+            builder.Services.AddSingleton<PortalNoticias.Services.INoticiasService, PortalNoticias.Services.NoticiasService>();
+            builder.Services.AddSingleton<PortalNoticias.ViewModels.NoticiasViewModel>();
+            builder.Services.AddSingleton<PortalNoticias.Views.NoticiasPage>();
+            builder.Services.AddSingleton<AppShell>();
+            builder.Services.AddTransient<PortalNoticias.ViewModels.NoticiaDetalheViewModel>();
+            builder.Services.AddTransient<PortalNoticias.Views.NoticiaDetalhePage>();
             return builder.Build();
         }
     }
