@@ -6,6 +6,9 @@
              x:Class="PortalNoticias.Views.NoticiasPage"
              x:DataType="vm:NoticiasViewModel" Title="Portal de Notícias"
              BackgroundColor="{StaticResource PortalBackground}">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Notificações" Clicked="AbrirNotificacoes" />
+    </ContentPage.ToolbarItems>
     <ContentPage.Resources>
         <Style TargetType="Label">
             <Setter Property="TextColor" Value="{StaticResource PortalText}" />

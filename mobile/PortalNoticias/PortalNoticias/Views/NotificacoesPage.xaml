@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PortalNoticias.ViewModels"
+             x:Class="PortalNoticias.Views.NotificacoesPage"
+             x:DataType="vm:NotificacoesViewModel"
+             Title="Notificações" BackgroundColor="{StaticResource PortalBackground}">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource PortalText}" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{StaticResource PortalPrimary}" />
+            <Setter Property="TextColor" Value="{StaticResource PortalBackground}" />
+        </Style>
+    </ContentPage.Resources>
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16" MaximumWidthRequest="680">
+            <Label Text="Avisos do portal" FontSize="26" FontAttributes="Bold" />
+            <Label Text="Permita notificações para acompanhar novas publicações. Você pode desativar essa permissão nas configurações do Android."
+                   TextColor="{StaticResource PortalTextMuted}" />
+            <Button Text="Ativar notificações" Command="{Binding AtivarCommand}" />
+            <ActivityIndicator IsRunning="{Binding Ocupado}" IsVisible="{Binding Ocupado}" Color="{StaticResource PortalPrimary}" />
+            <Label Text="{Binding Mensagem}" />
+            <Border IsVisible="{Binding MostrarToken}" Padding="16" Stroke="{StaticResource PortalBorder}"
+                    BackgroundColor="{StaticResource PortalSurface}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Teste de desenvolvimento" FontAttributes="Bold" />
+                    <Label Text="Copie o token deste aparelho e utilize em Enviar mensagem de teste no console do Firebase. Não publique esse identificador."
+                           FontSize="13" TextColor="{StaticResource PortalTextMuted}" />
+                    <Label Text="{Binding Token}" FontSize="12" LineBreakMode="CharacterWrap" />
+                    <Button Text="Copiar token de teste" Command="{Binding CopiarTokenCommand}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

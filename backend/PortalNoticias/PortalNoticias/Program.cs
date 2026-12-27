@@ -107,6 +107,8 @@ builder.Services.AddAuthorization();
 builder.Services.AddHealthChecks();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddSingleton<FirebaseNotificacoesSender>();
+builder.Services.AddHostedService<NotificacoesWorker>();
 
 builder.Services.AddOpenApi(options =>
 {

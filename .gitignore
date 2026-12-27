@@ -42,3 +42,8 @@ coverage/
 **/appsettings.Local.json
 **/appsettings.*.local.json
 **/secrets.json
+
+# Configuração local do aplicativo Firebase (credenciais de servidor nunca vão no app).
+**/google-services.json
+**/*firebase-adminsdk*.json
+**/firebase-service-account.json

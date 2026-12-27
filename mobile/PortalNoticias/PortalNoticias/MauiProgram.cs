@@ -28,8 +28,16 @@ namespace PortalNoticias
             builder.Services.AddSingleton<PortalNoticias.ViewModels.NoticiasViewModel>();
             builder.Services.AddSingleton<PortalNoticias.Views.NoticiasPage>();
             builder.Services.AddSingleton<AppShell>();
+            builder.Services.AddSingleton<PortalNoticias.Services.NavegacaoNotificacaoService>();
             builder.Services.AddTransient<PortalNoticias.ViewModels.NoticiaDetalheViewModel>();
             builder.Services.AddTransient<PortalNoticias.Views.NoticiaDetalhePage>();
+#if ANDROID && FIREBASE_NOTIFICATIONS
+            builder.Services.AddSingleton<PortalNoticias.Services.INotificacoesService, NotificacoesAndroidService>();
+#else
+            builder.Services.AddSingleton<PortalNoticias.Services.INotificacoesService, PortalNoticias.Services.NotificacoesIndisponiveisService>();
+#endif
+            builder.Services.AddTransient<PortalNoticias.ViewModels.NotificacoesViewModel>();
+            builder.Services.AddTransient<PortalNoticias.Views.NotificacoesPage>();
             return builder.Build();
         }
     }

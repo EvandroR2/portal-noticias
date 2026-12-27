@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using PortalNoticias.Data;
 using PortalNoticias.DTOs.Noticias;
 using PortalNoticias.Models;
+using PortalNoticias.Services;
 using System.Globalization;
 using System.Security.Claims;
 using System.Text;
@@ -16,10 +17,12 @@ namespace PortalNoticias.Controllers;
 public class NoticiasController : ControllerBase
 {
     private readonly PortalNoticiasContext _context;
+    private readonly bool _pushHabilitado;
 
-    public NoticiasController(PortalNoticiasContext context)
+    public NoticiasController(PortalNoticiasContext context, IConfiguration configuration)
     {
         _context = context;
+        _pushHabilitado = configuration.GetValue<bool>("Firebase:Enabled");
     }
 
     private static string GerarSlug(string titulo)
@@ -206,7 +209,11 @@ public class NoticiasController : ControllerBase
 
         _context.Noticias.Add(noticia);
 
+        await using var transacao = await _context.Database.BeginTransactionAsync(cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
+        if (noticia.Publicada)
+            await FilaNotificacoes.RegistrarAsync(_context, noticia.Id, _pushHabilitado, cancellationToken);
+        await transacao.CommitAsync(cancellationToken);
 
         var resposta = new NoticiaDetalheDto(
             noticia.Id,
@@ -250,19 +257,8 @@ public class NoticiasController : ControllerBase
             return NotFound(new { mensagem = "Notícia não encontrada." });
         }
 
-        var slugBase = GerarSlug(request.Titulo);
-        var slug = slugBase;
-        var contador = 2;
-
-        while (await _context.Noticias.AnyAsync(
-            outra => outra.Id != id && outra.Slug == slug,
-            cancellationToken))
-        {
-            slug = $"{slugBase}-{contador}";
-            contador++;
-        }
-
-        noticia.Slug = slug;
+        var primeiraPublicacao = !noticia.Publicada && request.Publicada;
+        // Mantém o endereço estável para links já enviados nas notificações.
         noticia.Titulo = request.Titulo.Trim();
         noticia.Resumo = request.Resumo.Trim();
         noticia.Conteudo = request.Conteudo.Trim();
@@ -273,11 +269,16 @@ public class NoticiasController : ControllerBase
         noticia.FonteUrl = request.FonteUrl?.Trim();
         noticia.Publicada = request.Publicada;
         noticia.AtualizadoEm = DateTimeOffset.UtcNow;
+        if (primeiraPublicacao) noticia.PublicadoEm = noticia.AtualizadoEm;
         noticia.SeoTitulo = request.SeoTitulo?.Trim();
         noticia.SeoDescricao = request.SeoDescricao?.Trim();
         noticia.ImagemSocialUrl = request.ImagemSocialUrl?.Trim();
 
+        await using var transacao = await _context.Database.BeginTransactionAsync(cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
+        if (primeiraPublicacao)
+            await FilaNotificacoes.RegistrarAsync(_context, noticia.Id, _pushHabilitado, cancellationToken);
+        await transacao.CommitAsync(cancellationToken);
 
         return Ok(CriarDetalhe(noticia));
     }

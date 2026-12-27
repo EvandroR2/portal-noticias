@@ -7,6 +7,15 @@ public partial class NoticiasPage : ContentPage
     private readonly NoticiasViewModel _viewModel;
     private bool _navegando;
 
+    private async void AbrirNotificacoes(object? sender, EventArgs e)
+    {
+        if (_navegando) return;
+        _navegando = true;
+        try { await Shell.Current.GoToAsync(nameof(NotificacoesPage)); }
+        catch (Exception) { await DisplayAlertAsync("Notificações", "Não foi possível abrir esta tela. Tente novamente.", "OK"); }
+        finally { _navegando = false; }
+    }
+
     private async void AoSelecionarNoticia(object? sender, SelectionChangedEventArgs e)
     {
         if (_navegando || e.CurrentSelection.FirstOrDefault() is not PortalNoticias.Models.NoticiaResumo noticia) return;
